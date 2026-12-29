@@ -3,228 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeZone Workspace</title>
+  <title>TradeZone Full Chart</title>
   <style>
-    :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-2: #182032;
-      --border: #263149;
-      --text: #e6edf7;
-      --muted: #94a3b8;
-      --accent: #7c5cff;
-      --green: #22c55e;
-      --red: #ef4444;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
-
-    /* Sidebar */
-    .sidebar {
-      width: 250px;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-shrink: 0;
+    html, body { height: 100%; background: #0b0f17; color: #e6edf7; overflow: hidden; }
+    .app { display: flex; flex-direction: column; height: 100vh; }
+    .bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 8px 12px; background: #121826; border-bottom: 1px solid #263149;
     }
-    .brand { font-size: 18px; font-weight: 700; padding: 8px 10px 14px; color: #fff; }
-    .nav-btn {
-      width: 100%;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      font-size: 14px;
-      text-align: left;
+    .bar input, .bar select, .bar button {
+      background: #182032; color: #e6edf7; border: 1px solid #263149;
+      border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
     }
-    .nav-btn:hover { background: var(--panel-2); }
-    .nav-btn.active {
-      background: linear-gradient(90deg, rgba(124,92,255,0.28), rgba(124,92,255,0.12));
-      border-color: rgba(124,92,255,0.55);
-      color: #fff;
-      font-weight: 600;
-    }
-    .badge { font-size: 11px; color: var(--muted); }
-
-    /* Main */
-    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      padding: 10px 14px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar input, .topbar select, .topbar button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 13px;
-    }
-    .topbar button { cursor: pointer; }
-    .topbar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    .content { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
-    .view { display: none; }
-    .view.active { display: flex; flex-direction: column; gap: 14px; }
-
-    .chart-box {
-      height: 560px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0d1117;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .signal {
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border-left: 4px solid var(--green);
-      margin-top: 10px;
-      font-size: 14px;
-    }
-    .signal.sell { border-left-color: var(--red); }
-
-    .journal-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .journal-form input, .journal-form select, .journal-form button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px; border-bottom: 1px solid var(--border); text-align: left; }
-    .muted { color: var(--muted); font-size: 13px; margin-top: 6px; }
-
-    /* Symbol Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      width: min(720px, 95vw);
-      max-height: 82vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .modal-tools {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .modal-tools input {
-      width: 100%;
-      padding: 9px 12px;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .pair-list { overflow: auto; }
-    .pair-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      gap: 10px;
-    }
-    .pair-row:hover { background: var(--panel-2); }
-    .pair-type { font-size: 12px; color: var(--muted); text-transform: lowercase; }
-    .alert-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 12px;
-      background: var(--panel-2);
-      border-radius: 8px;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-    @media (max-width: 820px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
-      .brand { display: none; }
-      .nav-btn { width: auto; white-space: nowrap; }
-    }
+    .bar button.primary { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+    .chart-wrap { flex: 1; min-height: 0; position: relative; }
+    #tv_chart { width: 100%; height: 100%; }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">TradeZone</div>
-    <button class="nav-btn active" data-view="chart">Chart <span class="badge">Live</span></button>
-    <button class="nav-btn" data-view="signals">Signals <span class="badge">2</span></button>
-    <button class="nav-btn" data-view="journal">Journal <span class="badge" id="journalCount">0</span></button>
-    <button class="nav-btn" data-view="fundamental">Fundamental <span class="badge">Preview</span></button>
-    <button class="nav-btn" data-view="orderflow">Order Flow <span class="badge">🔒</span></button>
-    <button class="nav-btn" data-view="backtesting">Backtesting <span class="badge">🔒</span></button>
-    <button class="nav-btn" data-view="vip">VIP <span class="badge">🔒</span></button>
-    <button class="nav-btn" data-view="competition">Competition <span class="badge">Soon</span></button>
-    <button class="nav-btn" data-view="course">Course <span class="badge">Soon</span></button>
-    <button class="nav-btn" data-view="support">Support Team <span class="badge">Help</span></button>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <button type="button" onclick="openSymbolModal()">🔍 <span id="activeSymbolLabel">XAUUSD</span></button>
-      <input id="symbolInput" value="OANDA:XAUUSD" placeholder="Symbol (e.g. OANDA:XAUUSD)" />
-      <select id="intervalSelect">
+  <div class="app">
+    <div class="bar">
+      <strong>TradeZone</strong>
+      <input id="sym" value="OANDA:XAUUSD" placeholder="e.g. OANDA:XAUUSD, FX:EURUSD" />
+      <select id="tf">
         <option value="1">1m</option>
         <option value="5" selected>5m</option>
         <option value="15">15m</option>
@@ -232,180 +34,23 @@
         <option value="240">4h</option>
         <option value="D">D</option>
       </select>
-      <button class="primary" type="button" onclick="loadChart()">Load Chart</button>
-      <button type="button" onclick="addLocalAlert()">Alert</button>
-      <button type="button" onclick="saveLayout()">Save</button>
-      <button type="button" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+      <button class="primary" type="button" onclick="renderTV()">Load</button>
+      <button type="button" onclick="quickSym('OANDA:XAUUSD')">XAUUSD</button>
+      <button type="button" onclick="quickSym('BINANCE:BTCUSDT')">BTCUSD</button>
+      <button type="button" onclick="quickSym('FX:EURUSD')">EURUSD</button>
+      <button type="button" onclick="goFullscreen()">⛶ Fullscreen</button>
     </div>
-
-    <div class="content">
-      <section id="view-chart" class="view active">
-        <div class="chart-box" id="tv_chart"></div>
-        <div class="card">
-          <strong>Saved Local Alerts</strong>
-          <div id="alertsList"><p class="muted">Abhi koi local alert save nahi hai.</p></div>
-        </div>
-      </section>
-
-      <section id="view-signals" class="view">
-        <div class="card">
-          <h3>Latest Signals</h3>
-          <div class="signal">XAUUSD (Gold) — BUY · Entry: 3570 · SL: 3555 · TP: 3605</div>
-          <div class="signal sell">BTCUSD — SELL · Entry: 96500 · SL: 97800 · TP: 94000</div>
-          <p class="muted">Zero-cost static mode: levels GitHub mein `index.html` se update karein.</p>
-        </div>
-      </section>
-
-      <section id="view-journal" class="view">
-        <div class="card">
-          <h3>Trade Journal (Win Rate: <span id="winRate">0%</span>)</h3>
-          <form class="journal-form" onsubmit="addTrade(event)">
-            <input id="jPair" placeholder="Pair (XAUUSD)" required />
-            <select id="jSide"><option>BUY</option><option>SELL</option></select>
-            <select id="jResult"><option value="WIN">WIN</option><option value="LOSS">LOSS</option></select>
-            <input id="jPnl" type="number" step="any" placeholder="PnL ($)" required />
-            <button class="primary" type="submit">Add Trade</button>
-          </form>
-          <table>
-            <thead><tr><th>Pair</th><th>Side</th><th>Result</th><th>PnL</th><th>Action</th></tr></thead>
-            <tbody id="journalBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="view-fundamental" class="view">
-        <div class="card"><h3>Fundamental & Macro</h3><p class="muted">CPI, FOMC, aur Gold yields ke notes yahan pin kar sakte hain.</p></div>
-      </section>
-      <section id="view-orderflow" class="view">
-        <div class="card"><h3>Order Flow 🔒</h3><p class="muted">Real footprint/DOM data ke liye paid tick-data API ya backend zaroori hota hai.</p></div>
-      </section>
-      <section id="view-backtesting" class="view">
-        <div class="card"><h3>Backtesting 🔒</h3><p class="muted">Historical bar replay ke liye CSV/API engine add karna hoga.</p></div>
-      </section>
-      <section id="view-vip" class="view">
-        <div class="card"><h3>VIP 🔒</h3><p class="muted">User login aur subscriptions ke liye auth/database chahiye.</p></div>
-      </section>
-      <section id="view-competition" class="view">
-        <div class="card"><h3>Competition</h3><p class="muted">Leaderboard aur rules section.</p></div>
-      </section>
-      <section id="view-course" class="view">
-        <div class="card"><h3>Course</h3><p class="muted">Price action aur risk management modules.</p></div>
-      </section>
-      <section id="view-support" class="view">
-        <div class="card"><h3>Support Team</h3><p class="muted">GitHub repo `tradingzone1122/tradezone` mein issues ya notes rakhein.</p></div>
-      </section>
-    </div>
-  </main>
-
-  <!-- Symbol Search Modal -->
-  <div id="symbolModal" class="modal-backdrop" onclick="if (event.target === this) closeSymbolModal()">
-    <div class="modal-card">
-      <div class="modal-head">
-        <strong>Symbol Search</strong>
-        <button type="button" onclick="closeSymbolModal()">✕</button>
-      </div>
-      <div class="modal-tools">
-        <input id="pairSearch" oninput="renderPairs()" placeholder="Search symbol or description (e.g. XAUUSD, EURUSD, BTC, US30)..." />
-        <div class="chips" id="categoryChips">
-          <button type="button" class="chip active" data-cat="all" onclick="setCategory('all', this)">All</button>
-          <button type="button" class="chip" data-cat="commodity" onclick="setCategory('commodity', this)">Commodity</button>
-          <button type="button" class="chip" data-cat="crypto" onclick="setCategory('crypto', this)">Crypto</button>
-          <button type="button" class="chip" data-cat="forex" onclick="setCategory('forex', this)">Forex</button>
-          <button type="button" class="chip" data-cat="index" onclick="setCategory('index', this)">Indices</button>
-        </div>
-      </div>
-      <div class="pair-list" id="pairList"></div>
+    <div class="chart-wrap">
+      <div id="tv_chart"></div>
     </div>
   </div>
 
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
-    const JOURNAL_KEY = 'tradezone_journal_v1';
-    const LAYOUT_KEY = 'tradezone_layout_v1';
-    const ALERTS_KEY = 'tradezone_alerts_v1';
-
-    const PAIRS = [
-      { sym: 'OANDA:XAUUSD', code: 'XAUUSD', desc: 'GOLD / US DOLLAR', type: 'commodity' },
-      { sym: 'OANDA:XAGUSD', code: 'XAGUSD', desc: 'SILVER / US DOLLAR', type: 'commodity' },
-      { sym: 'TVC:USOIL', code: 'USOIL', desc: 'CRUDE OIL WTI', type: 'commodity' },
-      { sym: 'BINANCE:BTCUSDT', code: 'BTCUSD', desc: 'BITCOIN / US DOLLAR', type: 'crypto' },
-      { sym: 'BINANCE:ETHUSDT', code: 'ETHUSD', desc: 'ETHEREUM / US DOLLAR', type: 'crypto' },
-      { sym: 'BINANCE:SOLUSDT', code: 'SOLUSD', desc: 'SOLANA / US DOLLAR', type: 'crypto' },
-      { sym: 'FX:EURUSD', code: 'EURUSD', desc: 'EURO / US DOLLAR', type: 'forex' },
-      { sym: 'FX:GBPUSD', code: 'GBPUSD', desc: 'BRITISH POUND / US DOLLAR', type: 'forex' },
-      { sym: 'FX:USDJPY', code: 'USDJPY', desc: 'US DOLLAR / JAPANESE YEN', type: 'forex' },
-      { sym: 'FX:AUDUSD', code: 'AUDUSD', desc: 'AUSTRALIAN DOLLAR / US DOLLAR', type: 'forex' },
-      { sym: 'FX:NZDUSD', code: 'NZDUSD', desc: 'NEW ZEALAND DOLLAR / US DOLLAR', type: 'forex' },
-      { sym: 'FX:USDCAD', code: 'USDCAD', desc: 'US DOLLAR / CANADIAN DOLLAR', type: 'forex' },
-      { sym: 'FX:USDCHF', code: 'USDCHF', desc: 'US DOLLAR / SWISS FRANC', type: 'forex' },
-      { sym: 'FOREXCOM:NSXUSD', code: 'NAS100', desc: 'NASDAQ 100 INDEX', type: 'index' },
-      { sym: 'FOREXCOM:DJI', code: 'US30', desc: 'DOW JONES 30 INDEX', type: 'index' },
-      { sym: 'FOREXCOM:SPXUSD', code: 'SPX500', desc: 'S&P 500 INDEX', type: 'index' }
-    ];
-
-    let activeCategory = 'all';
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('view-' + btn.dataset.view).classList.add('active');
-      });
-    });
-
-    function openSymbolModal() {
-      document.getElementById('symbolModal').classList.add('open');
-      document.getElementById('pairSearch').value = '';
-      renderPairs();
-      document.getElementById('pairSearch').focus();
-    }
-
-    function closeSymbolModal() {
-      document.getElementById('symbolModal').classList.remove('open');
-    }
-
-    function setCategory(cat, el) {
-      activeCategory = cat;
-      document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderPairs();
-    }
-
-    function renderPairs() {
-      const q = (document.getElementById('pairSearch').value || '').trim().toLowerCase();
-      const rows = PAIRS.filter(p => {
-        const catOk = activeCategory === 'all' || p.type === activeCategory;
-        const qOk = !q || p.code.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.sym.toLowerCase().includes(q);
-        return catOk && qOk;
-      });
-      document.getElementById('pairList').innerHTML = rows.length
-        ? rows.map(p => `
-            <div class="pair-row" onclick="selectPair('${p.sym}','${p.code}')">
-              <div><strong>${p.code}</strong> <span class="muted">· ${p.desc}</span></div>
-              <span class="pair-type">${p.type} · Trade Floor</span>
-            </div>
-          `).join('')
-        : '<div class="pair-row"><span class="muted">Koi pair nahi mila. Upar input box mein direct symbol likh kar Load Chart dabayein.</span></div>';
-    }
-
-    function selectPair(sym, code) {
-      document.getElementById('symbolInput').value = sym;
-      document.getElementById('activeSymbolLabel').textContent = code;
-      closeSymbolModal();
-      loadChart();
-    }
-
-    function loadChart() {
-      const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
-      const symbolInput = document.getElementById('symbolInput');
-      const intervalSelect = document.getElementById('intervalSelect');
-      const symbol = (symbolInput.value || saved.symbol || 'OANDA:XAUUSD').trim();
-      const interval = intervalSelect.value || saved.interval || '5';
-
-      symbolInput.value = symbol;
-      intervalSelect.value = interval;
-      document.getElementById('activeSymbolLabel').textContent = symbol.split(':').pop();
+    function renderTV() {
+      const symbol = (document.getElementById('sym').value || 'OANDA:XAUUSD').trim();
+      const interval = document.getElementById('tf').value || '5';
+      localStorage.setItem('tz_full_chart', JSON.stringify({ symbol, interval }));
 
       document.getElementById('tv_chart').innerHTML = '';
       new TradingView.widget({
@@ -419,109 +64,28 @@
         locale: 'en',
         hide_side_toolbar: false,
         allow_symbol_change: true,
-        save_image: true
+        save_image: true,
+        studies: ['MASimple@tv-basicstudies'],
+        disabled_features: ['use_localstorage_for_settings'],
+        enabled_features: ['study_templates']
       });
     }
 
-    function saveLayout() {
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify({
-        symbol: document.getElementById('symbolInput').value.trim(),
-        interval: document.getElementById('intervalSelect').value
-      }));
-      alert('Layout saved in browser.');
+    function quickSym(s) {
+      document.getElementById('sym').value = s;
+      renderTV();
     }
 
-    function getAlerts() {
-      return JSON.parse(localStorage.getItem(ALERTS_KEY) || '[]');
-    }
-
-    function addLocalAlert() {
-      const sym = document.getElementById('symbolInput').value.trim() || 'OANDA:XAUUSD';
-      const tf = document.getElementById('intervalSelect').value;
-      const alerts = getAlerts();
-      alerts.unshift({ sym, tf, time: new Date().toLocaleTimeString() });
-      localStorage.setItem(ALERTS_KEY, JSON.stringify(alerts.slice(0, 20)));
-      renderAlerts();
-      alert('Local alert saved for ' + sym + ' (' + tf + ')');
-    }
-
-    function deleteAlert(idx) {
-      const alerts = getAlerts();
-      alerts.splice(idx, 1);
-      localStorage.setItem(ALERTS_KEY, JSON.stringify(alerts));
-      renderAlerts();
-    }
-
-    function renderAlerts() {
-      const alerts = getAlerts();
-      const box = document.getElementById('alertsList');
-      if (!alerts.length) {
-        box.innerHTML = '<p class="muted">Abhi koi local alert save nahi hai.</p>';
-        return;
-      }
-      box.innerHTML = alerts.map((a, i) => `
-        <div class="alert-item">
-          <span><strong>${a.sym}</strong> · TF: ${a.tf} · <span class="muted">${a.time}</span></span>
-          <button type="button" onclick="deleteAlert(${i})">Remove</button>
-        </div>
-      `).join('');
-    }
-
-    function toggleFullscreen() {
-      const box = document.getElementById('tv_chart');
-      if (!document.fullscreenElement) box.requestFullscreen?.();
+    function goFullscreen() {
+      const el = document.querySelector('.chart-wrap');
+      if (!document.fullscreenElement) el.requestFullscreen?.();
       else document.exitFullscreen?.();
     }
 
-    function getTrades() {
-      return JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
-    }
-
-    function saveTrades(trades) {
-      localStorage.setItem(JOURNAL_KEY, JSON.stringify(trades));
-      renderJournal();
-    }
-
-    function addTrade(e) {
-      e.preventDefault();
-      const trades = getTrades();
-      trades.unshift({
-        pair: document.getElementById('jPair').value.trim().toUpperCase(),
-        side: document.getElementById('jSide').value,
-        result: document.getElementById('jResult').value,
-        pnl: Number(document.getElementById('jPnl').value)
-      });
-      e.target.reset();
-      saveTrades(trades);
-    }
-
-    function deleteTrade(idx) {
-      const trades = getTrades();
-      trades.splice(idx, 1);
-      saveTrades(trades);
-    }
-
-    function renderJournal() {
-      const trades = getTrades();
-      const body = document.getElementById('journalBody');
-      const wins = trades.filter(t => t.result === 'WIN').length;
-      document.getElementById('journalCount').textContent = trades.length;
-      document.getElementById('winRate').textContent = trades.length ? Math.round((wins / trades.length) * 100) + '%' : '0%';
-      body.innerHTML = trades.map((t, i) => `
-        <tr>
-          <td>${t.pair}</td><td>${t.side}</td><td>${t.result}</td><td>${t.pnl}</td>
-          <td><button type="button" onclick="deleteTrade(${i})">Delete</button></td>
-        </tr>
-      `).join('');
-    }
-
-    const savedLayout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
-    if (savedLayout.symbol) document.getElementById('symbolInput').value = savedLayout.symbol;
-    if (savedLayout.interval) document.getElementById('intervalSelect').value = savedLayout.interval;
-
-    renderAlerts();
-    renderJournal();
-    loadChart();
+    const saved = JSON.parse(localStorage.getItem('tz_full_chart') || '{}');
+    if (saved.symbol) document.getElementById('sym').value = saved.symbol;
+    if (saved.interval) document.getElementById('tf').value = saved.interval;
+    renderTV();
   </script>
 </body>
 </html>
