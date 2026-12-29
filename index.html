@@ -3,129 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeZone — Charts, Journal & Signals</title>
+  <title>TradeZone Workspace</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #0b0f17; color: #e6edf3; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 24px; background: #111827; border-bottom: 1px solid #1f2937;
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #263149;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #7c5cff;
+      --green: #22c55e;
+      --red: #ef4444;
     }
-    .brand { font-size: 20px; font-weight: 700; color: #38bdf8; }
-    .tabs button {
-      background: #1f2937; color: #e6edf3; border: none;
-      padding: 8px 14px; margin-left: 8px; border-radius: 6px; cursor: pointer;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
     }
-    .tabs button.active { background: #2563eb; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    .panel { display: none; background: #111827; padding: 20px; border-radius: 10px; border: 1px solid #1f2937; }
-    .panel.active { display: block; }
-    .signal-card {
-      background: #0b1220; border-left: 4px solid #22c55e;
-      padding: 14px; margin-bottom: 12px; border-radius: 6px;
+    .brand { font-size: 18px; font-weight: 700; padding: 8px 10px 14px; color: #fff; }
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 14px;
+      text-align: left;
     }
-    .signal-card.sell { border-left-color: #ef4444; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    input, select, button.submit {
-      padding: 10px; border-radius: 6px; border: 1px solid #374151;
-      background: #0b0f17; color: #fff;
+    .nav-btn:hover { background: var(--panel-2); }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(124,92,255,0.28), rgba(124,92,255,0.12));
+      border-color: rgba(124,92,255,0.55);
+      color: #fff;
+      font-weight: 600;
     }
-    button.submit { background: #16a34a; border: none; font-weight: bold; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { padding: 10px; border-bottom: 1px solid #1f2937; text-align: left; }
+    .badge { font-size: 11px; color: var(--muted); }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar input, .topbar select, .topbar button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .topbar button { cursor: pointer; }
+    .topbar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .content { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .view { display: none; }
+    .view.active { display: flex; flex-direction: column; gap: 14px; }
+
+    .chart-box {
+      height: 540px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d1117;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .signal {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border-left: 4px solid var(--green);
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .signal.sell { border-left-color: var(--red); }
+
+    .journal-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .journal-form input, .journal-form select, .journal-form button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    .muted { color: var(--muted); font-size: 13px; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <header>
+  <aside class="sidebar">
     <div class="brand">TradeZone</div>
-    <div class="tabs">
-      <button class="active" onclick="showTab('charts', this)">Charts</button>
-      <button onclick="showTab('signals', this)">Signals</button>
-      <button onclick="showTab('journal', this)">Journal</button>
+    <button class="nav-btn active" data-view="chart">Chart <span class="badge">Live</span></button>
+    <button class="nav-btn" data-view="signals">Signals <span class="badge">2</span></button>
+    <button class="nav-btn" data-view="journal">Journal <span class="badge" id="journalCount">0</span></button>
+    <button class="nav-btn" data-view="fundamental">Fundamental <span class="badge">Preview</span></button>
+    <button class="nav-btn" data-view="orderflow">Order Flow <span class="badge">🔒</span></button>
+    <button class="nav-btn" data-view="backtesting">Backtesting <span class="badge">🔒</span></button>
+    <button class="nav-btn" data-view="vip">VIP <span class="badge">🔒</span></button>
+    <button class="nav-btn" data-view="competition">Competition <span class="badge">Soon</span></button>
+    <button class="nav-btn" data-view="course">Course <span class="badge">Soon</span></button>
+    <button class="nav-btn" data-view="support">Support Team <span class="badge">Help</span></button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <input id="symbolInput" value="OANDA:XAUUSD" placeholder="Symbol (e.g. OANDA:XAUUSD)" />
+      <select id="intervalSelect">
+        <option value="1">1m</option>
+        <option value="5">5m</option>
+        <option value="15" selected>15m</option>
+        <option value="60">1h</option>
+        <option value="240">4h</option>
+        <option value="D">D</option>
+      </select>
+      <button class="primary" onclick="loadChart()">Load Chart</button>
+      <button onclick="alert('Local alert set for ' + document.getElementById('symbolInput').value)">Alert</button>
+      <button onclick="saveLayout()">Save</button>
     </div>
-  </header>
 
-  <div class="container">
-    <section id="charts" class="panel active">
-      <h2>Live Market Chart</h2>
-      <div id="tv_chart" style="height: 500px;"></div>
-    </section>
+    <div class="content">
+      <section id="view-chart" class="view active">
+        <div class="chart-box" id="tv_chart"></div>
+      </section>
 
-    <section id="signals" class="panel">
-      <h2>Latest Signals</h2>
-      <div class="signal-card">
-        <strong>XAUUSD (Gold) — BUY</strong> · Entry: 2620 · SL: 2605 · TP: 2650
-      </div>
-      <div class="signal-card sell">
-        <strong>BTCUSD — SELL</strong> · Entry: 96500 · SL: 97800 · TP: 94000
-      </div>
-    </section>
+      <section id="view-signals" class="view">
+        <div class="card">
+          <h3>Latest Signals</h3>
+          <div class="signal">XAUUSD (Gold) — BUY · Entry: 3570 · SL: 3555 · TP: 3605</div>
+          <div class="signal sell">BTCUSD — SELL · Entry: 96500 · SL: 97800 · TP: 94000</div>
+          <p class="muted">Zero-cost static mode: levels GitHub mein `index.html` se update karein.</p>
+        </div>
+      </section>
 
-    <section id="journal" class="panel">
-      <h2>Trading Journal</h2>
-      <form id="journalForm">
-        <input id="pair" placeholder="Pair (e.g. XAUUSD)" required />
-        <select id="side">
-          <option value="BUY">BUY</option>
-          <option value="SELL">SELL</option>
-        </select>
-        <input id="pnl" placeholder="P&L (e.g. +$120 or -$40)" required />
-        <input id="note" placeholder="Setup / Note" />
-        <button class="submit" type="submit">Add Trade</button>
-      </form>
-      <table>
-        <thead>
-          <tr><th>Pair</th><th>Side</th><th>P&L</th><th>Note</th></tr>
-        </thead>
-        <tbody id="journalBody"></tbody>
-      </table>
-    </section>
-  </div>
+      <section id="view-journal" class="view">
+        <div class="card">
+          <h3>Trade Journal (Win Rate: <span id="winRate">0%</span>)</h3>
+          <form class="journal-form" onsubmit="addTrade(event)">
+            <input id="jPair" placeholder="Pair (XAUUSD)" required />
+            <select id="jSide"><option>BUY</option><option>SELL</option></select>
+            <select id="jResult"><option value="WIN">WIN</option><option value="LOSS">LOSS</option></select>
+            <input id="jPnl" type="number" step="any" placeholder="PnL ($)" required />
+            <button class="primary" type="submit">Add Trade</button>
+          </form>
+          <table>
+            <thead><tr><th>Pair</th><th>Side</th><th>Result</th><th>PnL</th><th>Action</th></tr></thead>
+            <tbody id="journalBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-fundamental" class="view">
+        <div class="card"><h3>Fundamental & Macro</h3><p class="muted">CPI, FOMC, aur Gold yields ke notes yahan pin kar sakte hain.</p></div>
+      </section>
+      <section id="view-orderflow" class="view">
+        <div class="card"><h3>Order Flow 🔒</h3><p class="muted">Real footprint/DOM data ke liye paid tick-data API ya backend zaroori hota hai.</p></div>
+      </section>
+      <section id="view-backtesting" class="view">
+        <div class="card"><h3>Backtesting 🔒</h3><p class="muted">Historical bar replay ke liye CSV/API engine add karna hoga.</p></div>
+      </section>
+      <section id="view-vip" class="view">
+        <div class="card"><h3>VIP 🔒</h3><p class="muted">User login aur subscriptions ke liye auth/database chahiye.</p></div>
+      </section>
+      <section id="view-competition" class="view">
+        <div class="card"><h3>Competition</h3><p class="muted">Leaderboard aur rules section.</p></div>
+      </section>
+      <section id="view-course" class="view">
+        <div class="card"><h3>Course</h3><p class="muted">Price action aur risk management modules.</p></div>
+      </section>
+      <section id="view-support" class="view">
+        <div class="card"><h3>Support Team</h3><p class="muted">GitHub repo `tradingzone1122/tradezone` mein issues ya notes rakhein.</p></div>
+      </section>
+    </div>
+  </main>
 
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
-    new TradingView.widget({
-      autosize: true,
-      symbol: "OANDA:XAUUSD",
-      interval: "15",
-      theme: "dark",
-      style: "1",
-      container_id: "tv_chart"
-    });
+    const STORAGE_KEY = 'tradezone_journal_v1';
 
-    function showTab(id, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
-    }
-
-    const STORAGE_KEY = "tz_journal_v1";
-    const body = document.getElementById("journalBody");
-    const form = document.getElementById("journalForm");
-
-    function renderTrades() {
-      const trades = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      body.innerHTML = trades.map(t =>
-        `<tr><td>${t.pair}</td><td>${t.side}</td><td>${t.pnl}</td><td>${t.note || "-"}</td></tr>`
-      ).join("");
-    }
-
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      const trades = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      trades.unshift({
-        pair: pair.value.trim(),
-        side: side.value,
-        pnl: pnl.value.trim(),
-        note: note.value.trim()
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
-      form.reset();
-      renderTrades();
     });
 
-    renderTrades();
+    function loadChart() {
+      const saved = JSON.parse(localStorage.getItem('tradezone_layout') || '{}');
+      const symbol = document.getElementById('symbolInput').value.trim() || saved.symbol || 'OANDA:XAUUSD';
+      const interval = document.getElementById('intervalSelect').value || saved.interval || '15';
+      document.getElementById('tv_chart').innerHTML = '';
+      new TradingView.widget({
+        container_id: 'tv_chart',
+        autosize: true,
+        symbol,
+        interval,
+        timezone: 'Etc/UTC',
+        theme: 'dark',
+        style: '1',
+        locale: 'en',
+        hide_side_toolbar: false,
+        allow_symbol_change: true,
+        save_image: true
+      });
+    }
+
+    function saveLayout() {
+      localStorage.setItem('tradezone_layout', JSON.stringify({
+        symbol: document.getElementById('symbolInput').value.trim(),
+        interval: document.getElementById('intervalSelect').value
+      }));
+      alert('Layout saved in browser.');
+    }
+
+    function getTrades() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveTrades(trades) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+      renderJournal();
+    }
+
+    function addTrade(e) {
+      e.preventDefault();
+      const trades = getTrades();
+      trades.unshift({
+        pair: document.getElementById('jPair').value.trim().toUpperCase(),
+        side: document.getElementById('jSide').value,
+        result: document.getElementById('jResult').value,
+        pnl: Number(document.getElementById('jPnl').value)
+      });
+      e.target.reset();
+      saveTrades(trades);
+    }
+
+    function deleteTrade(idx) {
+      const trades = getTrades();
+      trades.splice(idx, 1);
+      saveTrades(trades);
+    }
+
+    function renderJournal() {
+      const trades = getTrades();
+      const body = document.getElementById('journalBody');
+      const wins = trades.filter(t => t.result === 'WIN').length;
+      document.getElementById('journalCount').textContent = trades.length;
+      document.getElementById('winRate').textContent = trades.length ? Math.round((wins / trades.length) * 100) + '%' : '0%';
+      body.innerHTML = trades.map((t, i) => `
+        <tr>
+          <td>${t.pair}</td><td>${t.side}</td><td>${t.result}</td><td>${t.pnl}</td>
+          <td><button onclick="deleteTrade(${i})">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    renderJournal();
+    loadChart();
   </script>
 </body>
 </html>
